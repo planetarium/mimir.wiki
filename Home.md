@@ -42,6 +42,5 @@ Mimir가 동작하는 방식은 간단합니다. Initializer로 최초 모든 �
 이제 MongoDB에 저장한 상태를 GQL을 통해 조회를 해야합니다. 하지만 나인크로니클 체인에 있는 상태는 너무 많아 그에 대응하는 스키마를 전부 만들어서 GQL로 제공하기에는 시간이 너무 오래걸립니다.
 그래서 Mimir는 [hotchocolate](https://chillicream.com/docs/hotchocolate/v15)을 사용해 스키마를 상태 모델을 통해 Generate해서 제공합니다.
 하지만 [Lib9c에 존재하는 상태 모델](https://github.com/planetarium/lib9c/tree/development/Lib9c/Model)들을 그대로 사용할 순 없습니다.
-
-https://github.com/planetarium/mimir/blob/main/Mimir/GraphQL/Queries/Query.cs
-
+그래서 Hot Chocolate이 원하는 구조로 모델을 재정의해 만들어두었습니다. https://github.com/planetarium/mimir/blob/main/Lib9c.Models/States
+이 모델을 통해 상태를 그대로 GQL 쿼리로 조회할 수 있습니다. https://github.com/planetarium/mimir/blob/main/Mimir/GraphQL/Queries/Query.cs
