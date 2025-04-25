@@ -26,4 +26,22 @@ flowchart TD
     C --> D[Store JSON data in MongoDB]
 ```
 
+### Action Worker
+Action워커도 결과적으로 상태를 Mongodb에 적재하는 것이 목표입니다.
+[BaseActionHandler](https://github.com/planetarium/mimir/blob/main/Mimir.Worker/ActionHandler/BaseActionHandler.cs)를 상속받은 [ItemSlotStateHandler](https://github.com/planetarium/mimir/blob/main/Mimir.Worker/ActionHandler/ItemSlotStateHandler.cs)같은 핸들러들이 상태를 적재합니다.
+LagacyAddress의 상태들은 Diff처럼 완벽하게 업데이트 해야될 상태를 리스팅할 수 없습니다. 따라서 Tx 리스트를 쿼리해서 받아온 다음 해당 Tx에서 실행된 액션 리스트를 보고 해당 액션 리스트에서 업데이트가 될 가능성을 지닌 상태를 전부 업데이트 합니다.
+
+## Initializer
+위 두가지 방식의 워커로 상태를 실시간으로 업데이트할 수 있습니다. 하지만 워커가 돌기 시작한 블록 이후의 변화된 상태만 적재하기 때문에 이전에 상태에 대해서는 MongoDB에 존재하지 않습니다.
+그래서 [SnapshotInitializer](https://github.com/planetarium/mimir/blob/main/Mimir.Initializer/Initializer/SnapshotInitializer.cs)를 통해 체인에 존재하는 모든 상태를 최초 한번 순회하며 업데이트 해줘야합니다.
+
+## Worker 정리
+Mimir가 동작하는 방식은 간단합니다. Initializer로 최초 모든 상태를 조회해 MongoDB에 저장한 다음 Worker들이 최신 상태로 계속 업데이트를 해주는 방식으로 실시간 데이터를 제공합니다.
+
+# Graphql
+이제 MongoDB에 저장한 상태를 GQL을 통해 조회를 해야합니다. 하지만 나인크로니클 체인에 있는 상태는 너무 많아 그에 대응하는 스키마를 전부 만들어서 GQL로 제공하기에는 시간이 너무 오래걸립니다.
+그래서 Mimir는 [hotchocolate](https://chillicream.com/docs/hotchocolate/v15)을 사용해 스키마를 상태 모델을 통해 Generate해서 제공합니다.
+하지만 [Lib9c에 존재하는 상태 모델](https://github.com/planetarium/lib9c/tree/development/Lib9c/Model)들을 그대로 사용할 순 없습니다.
+
+https://github.com/planetarium/mimir/blob/main/Mimir/GraphQL/Queries/Query.cs
 
